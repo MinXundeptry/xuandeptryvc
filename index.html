@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gửi Thảo Ly - Valentine 2026</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600;700&display=swap');
+
+        :root {
+            --primary-pink: #ff4d6d;
+            --dark-pink: #c9184a;
+            --soft-pink: #ffb3c1;
+            --bg-dark: #050001;
+            /* Fix lỗi 100vh trên Safari iOS */
+            --v-height: 100vh;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: var(--v-height);
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            font-family: 'Quicksand', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none; 
+            /* Cursor giữ nguyên nhưng thường không hiện trên mobile */
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="%23ff4d6d"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>') 12 12, auto;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        #flash-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease-out;
+        }
+
+        /* --- INTRO SCREEN --- */
+        #intro-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #heart-container {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Fix cho iOS chuyển động mượt hơn */
+            will-change: left, top;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            /* Center mặc định */
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .ripple {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border: 2px solid var(--primary-pink);
+            border-radius: 50%;
+            animation: rippleEffect 2s linear infinite;
+            z-index: 1;
+            opacity: 0;
+        }
+        .ripple:nth-child(2) { animation-delay: 0.6s; }
+        .ripple:nth-child(3) { animation-delay: 1.2s; }
+
+        @keyframes rippleEffect {
+            0% { transform: scale(1); opacity: 0.6; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+
+        .big-heart {
+            width: 120px; /* Thu nhỏ một chút cho màn hình mobile */
+            height: 120px;
+            background: linear-gradient(135deg, var(--primary-pink) 0%, var(--dark-pink) 100%);
+            position: relative;
+            transform: rotate(-45deg);
+            animation: beat 0.8s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+            cursor: pointer;
+            box-shadow: 0 0 40px rgba(255, 77, 109, 0.5);
+            z-index: 5;
+            -webkit-tap-highlight-color: transparent; /* Bỏ viền xanh khi chạm trên iPhone */
+        }
+
+        .big-heart::before, .big-heart::after {
+            content: '';
+            width: 120px;
+            height: 120px;
+            background: inherit;
+            border-radius: 50%;
+            position: absolute;
+        }
+        .big-heart::before { top: -60px; left: 0; }
+        .big-heart::after { top: 0; right: -60px; }
+
+        @keyframes beat {
+            0%, 100% { transform: rotate(-45deg) scale(1); }
+            15% { transform: rotate(-45deg) scale(1.15); }
+            30% { transform: rotate(-45deg) scale(1.05); }
+            45% { transform: rotate(-45deg) scale(1.2); }
+        }
+
+        .roast-bubble {
+            position: fixed; /* Chuyển sang fixed để tọa độ chính xác trên iPhone */
+            background: white;
+            color: var(--dark-pink);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            pointer-events: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 30;
+            animation: fadeUpRoast 1.5s forwards;
+        }
+
+        @keyframes fadeUpRoast {
+            0% { transform: translate(-50%, 0); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translate(-50%, -40px); opacity: 0; }
+        }
+
+        .tap-text {
+            color: #fff;
+            width: 280px;
+            margin-top: 180px;
+            font-size: 1.2rem;
+            text-shadow: 0 0 10px var(--primary-pink);
+            animation: floatText 2s infinite ease-in-out;
+            font-weight: 600;
+            text-align: center;
+            font-family: 'Dancing Script', cursive;
+            z-index: 10;
+        }
+
+        /* --- MAIN CONTENT --- */
+        #main-content {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 2s ease;
+        }
+
+        .falling-photo {
+            position: absolute;
+            width: 90px; /* Thu nhỏ ảnh trên iPhone */
+            height: 115px;
+            background: #fff;
+            padding: 5px 5px 12px 5px;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.3);
+            border-radius: 4px;
+            z-index: 5;
+            pointer-events: none;
+            animation: fallAnimation var(--d) linear forwards;
+        }
+
+        .falling-photo img { width: 100%; height: 90px; object-fit: cover; border-radius: 2px; }
+
+        @keyframes fallAnimation {
+            0% { transform: translate3d(0, -150px, 0) rotate(var(--r1)); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translate3d(var(--drift), calc(var(--v-height) + 100px), 0) rotate(var(--r2)); opacity: 0; }
+        }
+
+        .floating-message {
+            position: absolute;
+            color: #fff;
+            background: rgba(255, 77, 109, 0.4);
+            padding: 8px 15px;
+            border-radius: 50px;
+            -webkit-backdrop-filter: blur(8px); /* Thêm prefix cho Safari */
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            white-space: nowrap;
+            font-size: 0.9rem;
+            font-weight: 600;
+            animation: floatUp var(--duration) linear forwards;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            z-index: 6;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translate3d(0, var(--v-height), 0) scale(0.8); opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { transform: translate3d(var(--drift), -10vh, 0) scale(1.1); opacity: 0; }
+        }
+
+        #title-container {
+            position: absolute;
+            top: 15%;
+            width: 100%;
+            text-align: center;
+            z-index: 15;
+            padding: 0 10px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 2.5rem; /* Thu nhỏ tiêu đề cho iPhone */
+            font-family: 'Dancing Script', cursive;
+            margin: 0;
+            line-height: 1.2;
+            animation: glowTitle 3s infinite alternate;
+        }
+
+        .show { opacity: 1 !important; pointer-events: all !important; }
+        .hidden { display: none !important; }
+
+        @keyframes glowTitle {
+            0% { text-shadow: 0 0 10px #ff4d6d; }
+            100% { text-shadow: 0 0 20px #ff4d6d, 0 0 30px #c9184a; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="flash-overlay"></div>
+    <canvas id="heartCanvas"></canvas>
+
+    <div id="intro-screen">
+        <div id="heart-container">
+            <div class="ripple"></div>
+            <div class="ripple"></div>
+            <div class="big-heart" onclick="handleHeartClick(event)"></div>
+            <p class="tap-text" id="intro-text">Chạm khẽ trái tim mụt chúc thoai <br>Thẻo Li ơi!</p>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div id="title-container">
+            <h1>Thảo Ly - Vợ Iu Bé Nhỏ</h1>
+            <p style="color:#ffb3c1; font-weight:600; font-size:1.1rem; margin-top:10px;">Valentine rực rỡ nhé bây bi của anh! ✨</p>
+        </div>
+    </div>
+
+   <script>
+    // --- Fix Height cho iOS ---
+    const setHeight = () => {
+        document.documentElement.style.setProperty('--v-height', `${window.innerHeight}px`);
+    };
+    window.addEventListener('resize', setHeight);
+    setHeight();
+
+    const canvas = document.getElementById('heartCanvas');
+    const ctx = canvas.getContext('2d');
+    const introScreen = document.getElementById('intro-screen');
+    const mainContent = document.getElementById('main-content');
+    const heartContainer = document.getElementById('heart-container');
+    const flashOverlay = document.getElementById('flash-overlay');
+    const introText = document.getElementById('intro-text');
+
+    let width, height, particles = [], sparkles = [], stars = [];
+    let isFinalStarted = false, isIntroFinished = false, clickCount = 0;
+
+    const roastMessages = ["Hụt rồi! Lêu lêu 😝", "Ơ con vợ được việc không vậy=)))??🏃‍♀️", "Đố em bắt được anh=))) 🤪"];
+    const colors = ['#ff4d6d', '#ff758f', '#ff8fa3', '#ffb3c1', '#c9184a', '#ffffff'];
+    const photoUrls = [
+      "https://i.ibb.co/ZQ79FzZ/z7525004946284-b3b15caf0880f805fbeb4db38c81395c.jpg",
+      "https://i.ibb.co/GfyTW6wv/z7525004949070-4437031c89d8b3dce08afd3b1e59130b.jpg",
+      "https://i.ibb.co/9fJd8gf/z7525004954761-9d6c17a5b1a70efa01ee9a7010fd2f28.jpg",
+      "https://i.ibb.co/vx9b7B8p/z7525004963337-aa9fba11a7bd1820b00b61a7903b88df.jpg",
+      "https://i.ibb.co/1tzGY7fD/z7525004959349-d3099491464f69d45d3f27fbdb5297f4.jpg",
+      "https://i.ibb.co/C39qzYXh/z7525004974885-ea788bcbd3cfc46311079e852af949f9.jpg",
+      "https://i.ibb.co/6cbqpNZ7/z7525004986717-97cc5d32686fc4fd52ca21fe74930d7a.jpg",
+      "https://i.ibb.co/BV2QXyXF/z7525004991622-9c68e65a22c4ef0487402fb202a5b9df.jpg",
+        "https://i.ibb.co/6c3pj5V5/z7525004996452-767d83f1018a853d717365f2e4f0c788.jpg",
+        "https://i.ibb.co/fVy1zd7q/z7525004998286-83de8c3ea9d2bc2095f3f12f9f3e369a.jpg",
+        "https://i.ibb.co/xKSfc5Bp/z7525004998287-7ec66c8bf7bf48877aa4826721a2af11.jpg",
+        "https://i.ibb.co/qLgJm7rt/z7525005011395-ead3401d6050f56efbfcd243df5b0814.jpg",
+        "https://i.ibb.co/ZzByJJLS/z7525005014941-72ae61c726850763b315c094b1200bb1.jpg",
+        "https://i.ibb.co/YqV90Dx/z7525005012275-974fdceda6a15732fcbc0a774b3c2ce1.jpg",
+        "https://i.ibb.co/ZpxM75y7/z7525005033395-cd62cbbb9488dada891ca359978049d5.jpg",
+        "https://i.ibb.co/Sw63pHc4/z7525005039017-fc12854674e53adb9e290aa33e7d5477.jpg",
+        "https://i.ibb.co/DHdtRBVC/z7525005044007-0f194172c41e88d1b5c7abe339c30c23.jpg",
+        "https://i.ibb.co/7NXr8BHn/z7525004933977-226894f65710668563eead350c375cfd.jpg"
+    ];
+
+    function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        initStars();
+    }
+    window.addEventListener('resize', resize);
+
+    // --- LOGIC NỔ TIM CHÍNH ---
+    function explodeHearts(x, y, count) {
+        for (let i = 0; i < count; i++) {
+            const size = Math.random() * 15 + 5;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            // Lực nổ tỏa tròn đều
+            const angle = Math.random() * Math.PI * 2;
+            const force = Math.random() * 12 + 5;
+            const vx = Math.cos(angle) * force;
+            const vy = Math.sin(angle) * force;
+            particles.push(new Particle(x, y, size, color, vx, vy, 60 + Math.random() * 40));
+        }
+    }
+
+    function handleHeartClick(e) {
+        if (isFinalStarted) return;
+        if (e.cancelable) e.preventDefault(); // Chống zoom/scroll khi click liên tục
+
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+        const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+
+        // HIỆU ỨNG NỔ NGAY LẬP TỨC
+        explodeHearts(clientX, clientY, 25);
+
+        if (clickCount < 3) {
+            const roast = document.createElement('div');
+            roast.className = 'roast-bubble';
+            roast.innerText = roastMessages[clickCount];
+            roast.style.left = clientX + 'px';
+            roast.style.top = clientY + 'px';
+            document.body.appendChild(roast);
+            setTimeout(() => roast.remove(), 1500);
+
+            const margin = 80;
+            const newX = Math.random() * (width - margin * 2) + margin;
+            const newY = Math.random() * (height - margin * 2) + margin;
+            
+            heartContainer.style.left = newX + 'px';
+            heartContainer.style.top = newY + 'px';
+            clickCount++;
+        } else if (clickCount === 3) {
+            heartContainer.style.left = '50%';
+            heartContainer.style.top = '50%';
+            introText.innerHTML = "Thôi được rồi... không trêu con vợ nữa!<br>Chạm vào tim thằng chòn một lần nữa đi";
+            clickCount++;
+        } else {
+            startFinalExperience();
+        }
+    }
+
+    // Gán sự kiện cho cả Mobile & PC
+    const bigHeart = document.querySelector('.big-heart');
+    bigHeart.addEventListener('mousedown', handleHeartClick);
+    bigHeart.addEventListener('touchstart', handleHeartClick, {passive: false});
+
+    function drawHeartShape(ctx, x, y, size) {
+        ctx.beginPath();
+        const s = size;
+        ctx.moveTo(0, s * 0.3);
+        ctx.bezierCurveTo(0, 0, -s, 0, -s, s * 0.3);
+        ctx.bezierCurveTo(-s, s * 0.6, 0, s, 0, s);
+        ctx.bezierCurveTo(0, s, s, s * 0.6, s, s * 0.3);
+        ctx.bezierCurveTo(s, 0, 0, 0, 0, s * 0.3);
+        ctx.fill();
+    }
+
+    class Star {
+        constructor() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.size = Math.random() * 1.5;
+            this.opacity = Math.random();
+            this.fadeSpeed = 0.005 + Math.random() * 0.01;
+            this.fadingOut = Math.random() > 0.5;
+        }
+        draw() {
+            ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        update() {
+            if(this.fadingOut) {
+                this.opacity -= this.fadeSpeed;
+                if(this.opacity <= 0.1) this.fadingOut = false;
+            } else {
+                this.opacity += this.fadeSpeed;
+                if(this.opacity >= 0.8) this.fadingOut = true;
+            }
+        }
+    }
+
+    function initStars() {
+        stars = [];
+        for(let i=0; i<100; i++) stars.push(new Star());
+    }
+
+    class Particle {
+        constructor(x, y, size, color, vx, vy, life) {
+            this.x = x; this.y = y; this.size = size; this.color = color;
+            this.vx = vx; this.vy = vy; this.opacity = 1;
+            this.life = 0; 
+            this.maxLife = life; 
+            this.rotation = Math.random() * Math.PI * 2;
+        }
+        draw() {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.rotation);
+            ctx.globalAlpha = this.opacity;
+            ctx.fillStyle = this.color;
+            drawHeartShape(ctx, 0, 0, this.size);
+            ctx.restore();
+        }
+        update() {
+            this.x += this.vx; this.y += this.vy;
+            this.vy += 0.15; // Trọng lực nhẹ
+            this.life++;
+            this.opacity = 1 - (this.life / this.maxLife);
+            this.size *= 0.98;
+        }
+    }
+
+    class Sparkle {
+        constructor(x, y) {
+            this.x = x; this.y = y;
+            this.size = Math.random() * 5 + 2;
+            this.vx = (Math.random() - 0.5) * 3;
+            this.vy = (Math.random() - 0.5) * 3;
+            this.life = 25;
+            this.color = colors[Math.floor(Math.random() * colors.length)];
+        }
+        draw() {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.globalAlpha = this.life / 25;
+            ctx.fillStyle = this.color;
+            drawHeartShape(ctx, 0, 0, this.size);
+            ctx.restore();
+        }
+        update() {
+            this.x += this.vx; this.y += this.vy;
+            this.life--;
+        }
+    }
+
+    const handleMove = (e) => {
+        if(!isIntroFinished && !isFinalStarted) return;
+        const x = e.clientX || (e.touches && e.touches[0].clientX);
+        const y = e.clientY || (e.touches && e.touches[0].clientY);
+        if(x && y) {
+            sparkles.push(new Sparkle(x, y));
+        }
+    };
+    window.addEventListener('mousemove', handleMove);
+    window.addEventListener('touchmove', handleMove);
+
+    function startFinalExperience() {
+        isFinalStarted = true;
+        flashOverlay.style.opacity = '1';
+        setTimeout(() => { flashOverlay.style.opacity = '0'; }, 150);
+        explodeHearts(width/2, height/2, 100);
+        introScreen.style.opacity = '0';
+        setTimeout(() => {
+            introScreen.classList.add('hidden');
+            mainContent.classList.add('show');
+            setInterval(spawnMessage, 1500);
+            setInterval(spawnFallingPhoto, 2000);
+        }, 600);
+    }
+
+    function spawnFallingPhoto() {
+        const container = document.createElement('div');
+        container.className = 'falling-photo';
+        const img = document.createElement('img');
+        img.src = photoUrls[Math.floor(Math.random() * photoUrls.length)];
+        container.appendChild(img);
+        const startX = Math.random() * (width - 100);
+        const duration = 5 + Math.random() * 4;
+        container.style.left = startX + 'px';
+        container.style.setProperty('--d', duration + 's');
+        container.style.setProperty('--drift', (Math.random() - 0.5) * 200 + 'px');
+        container.style.setProperty('--r1', (Math.random() - 0.5) * 40 + 'deg');
+        container.style.setProperty('--r2', (Math.random() - 0.5) * 360 + 'deg');
+        document.body.appendChild(container);
+        setTimeout(() => container.remove(), duration * 1000);
+    }
+
+    function spawnMessage() {
+        const msg = document.createElement('div');
+        msg.className = 'floating-message';
+        const messages = ["Anh yêu Thảo Ly ❤️", "Vợ xinh nhất trần đời!", "Mãi bên nhau nhé!", "Ngoan anh thương 😘", "Cục nợ của anh 🎀"];
+        msg.innerHTML = `<span>💖</span> ${messages[Math.floor(Math.random() * messages.length)]}`;
+        msg.style.left = Math.random() * (width - 180) + 'px';
+        msg.style.setProperty('--duration', (5 + Math.random() * 3) + 's');
+        msg.style.setProperty('--drift', (Math.random() - 0.5) * 250 + 'px');
+        mainContent.appendChild(msg);
+        setTimeout(() => msg.remove(), 8000);
+    }
+
+    function animate() {
+        ctx.fillStyle = 'rgba(5, 0, 1, 0.25)';
+        ctx.fillRect(0, 0, width, height);
+        stars.forEach(s => { s.update(); s.draw(); });
+        
+        if (isFinalStarted && Math.random() < 0.15) {
+            const x = Math.random() * width;
+            particles.push(new Particle(x, height + 50, Math.random() * 15 + 5, colors[Math.floor(Math.random() * colors.length)], (Math.random()-0.5)*2, -Math.random()*5-5, 150));
+        }
+        
+        for (let i = particles.length - 1; i >= 0; i--) {
+            particles[i].update(); particles[i].draw();
+            if (particles[i].opacity <= 0) particles.splice(i, 1);
+        }
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+            sparkles[i].update(); sparkles[i].draw();
+            if (sparkles[i].life <= 0) sparkles.splice(i, 1);
+        }
+        requestAnimationFrame(animate);
+    }
+
+    window.onload = () => {
+        resize();
+        setHeight();
+        animate();
+        setTimeout(() => { 
+            isIntroFinished = true; 
+            introScreen.classList.add('show'); 
+        }, 1500);
+    };
+</script>
+</body>
+</html>
